@@ -4,8 +4,12 @@
 import { useCallback, useEffect, useState } from "react";
 import type {
   ClientResponse as Client,
+  CreateClientInput,
+  CreateQueueEntryInput,
+  CreateQueueInput,
   QueueResponse as Queue,
   QueueEntryResponse as QueueEntry,
+  UpdateQueueEntryInput,
 } from "@shared/contracts";
 import {
   Command,
@@ -140,13 +144,15 @@ export default function DashboardPage() {
     setSuccess("");
 
     try {
+      const payload: CreateClientInput = {
+        name: clientName.trim(),
+        phone: clientPhone.trim() || null,
+        email: clientEmail.trim() || null,
+      };
+
       await apiRequest<Client>("/clients", {
         method: "POST",
-        body: JSON.stringify({
-          name: clientName.trim(),
-          phone: clientPhone.trim() || null,
-          email: clientEmail.trim() || null,
-        }),
+        body: JSON.stringify(payload),
       });
 
       setClientName("");
@@ -169,13 +175,15 @@ export default function DashboardPage() {
     setSuccess("");
 
     try {
+      const payload: CreateQueueInput = {
+        name: queueName.trim(),
+        establishmentName: establishmentName.trim() || null,
+        isOpen: true,
+      };
+
       const newQueue = await apiRequest<Queue>("/queues", {
         method: "POST",
-        body: JSON.stringify({
-          name: queueName.trim(),
-          establishmentName: establishmentName.trim() || null,
-          isOpen: true,
-        }),
+        body: JSON.stringify(payload),
       });
 
       setQueueName("");
@@ -199,12 +207,14 @@ export default function DashboardPage() {
     setSuccess("");
 
     try {
+      const payload: CreateQueueEntryInput = {
+        clientId: selectedClient,
+        queueId: selectedQueue,
+      };
+
       await apiRequest<QueueEntry>("/queue-entries", {
         method: "POST",
-        body: JSON.stringify({
-          clientId: selectedClient,
-          queueId: selectedQueue,
-        }),
+        body: JSON.stringify(payload),
       });
 
       setSelectedClient("");
@@ -227,9 +237,11 @@ export default function DashboardPage() {
     setError("");
 
     try {
+      const payload: UpdateQueueEntryInput = { status };
+
       await apiRequest<QueueEntry>(`/queue-entries/${id}`, {
         method: "PATCH",
-        body: JSON.stringify({ status }),
+        body: JSON.stringify(payload),
       });
 
       await loadData();
