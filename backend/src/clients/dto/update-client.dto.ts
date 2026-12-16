@@ -1,24 +1,5 @@
+import { PartialType } from '@nestjs/mapped-types';
 
-import {
-  IsEmail,
-  IsOptional,
-  IsString,
-  MaxLength,
-} from 'class-validator';
+import { CreateClientDto } from './create-client.dto';
 
-export class UpdateClientDto {
-  @IsOptional()
-  @IsString()
-  @MaxLength(120)
-  name?: string;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(20)
-  phone?: string | null;
-
-  @IsOptional()
-  @IsEmail()
-  @MaxLength(160)
-  email?: string | null;
-}
+export class UpdateClientDto extends PartialType(CreateClientDto) {}
