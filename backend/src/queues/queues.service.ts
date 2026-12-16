@@ -1,12 +1,12 @@
-
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
+import type { QueueResponse } from '../shared/contracts';
 import { CreateQueueDto } from './dto/create-queue.dto';
 import { UpdateQueueDto } from './dto/update-queue.dto';
 import { Queue } from './entities/queue.entity';
-import { QueueInterface } from './interfaces/queue.interface';
+import { QueuePresenter } from './presenters/queue.presenter';
 
 @Injectable()
 export class QueuesService {
@@ -15,42 +15,33 @@ export class QueuesService {
     private readonly queuesRepository: Repository<Queue>,
   ) {}
 
-  async create(dto: CreateQueueDto): Promise<QueueInterface> {
+  async create(dto: CreateQueueDto): Promise<QueueResponse> {
     const queue = this.queuesRepository.create({
       name: dto.name,
       establishmentName: dto.establishmentName ?? null,
       isOpen: dto.isOpen ?? true,
     });
-
-    return this.queuesRepository.save(queue);
+    return QueuePresenter.toResponse(await this.queuesRepository.save(queue));
   }
 
-  async findAll(): Promise<QueueInterface[]> {
-    return this.queuesRepository.find({
-      order: { createdAt: 'DESC' },
-    });
+  async findAll(): Promise<QueueResponse[]> {
+    const queues = await this.queuesRepository.find({ order: { createdAt: 'DESC' } });
+    return queues.map(QueuePresenter.toResponse);
   }
 
-  async findOne(id: string): Promise<QueueInterface> {
-    const queue = await this.queuesRepository.findOne({
-      where: { id },
-    });
-
-    if (!queue) {
-      throw new NotFoundException(`Queue ${id} not found`);
-    }
-
+  async findOneEntity(id: string): Promise<Queue> {
+    const queue = await this.queuesRepository.findOne({ where: { id } });
+    if (!queue) throw new NotFoundException(`Queue ${id} not found`);
     return queue;
   }
 
-  async update(
-    id: string,
-    dto: UpdateQueueDto,
-  ): Promise<QueueInterface> {
-    const queue = await this.findOne(id);
+  async findOne(id: string): Promise<QueueResponse> {
+    return QueuePresenter.toResponse(await this.findOneEntity(id));
+  }
 
+  async update(id: string, dto: UpdateQueueDto): Promise<QueueResponse> {
+    const queue = await this.findOneEntity(id);
     Object.assign(queue, dto);
-
-    return this.queuesRepository.save(queue);
+    return QueuePresenter.toResponse(await this.queuesRepository.save(queue));
   }
 }
