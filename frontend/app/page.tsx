@@ -2,6 +2,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import type {
+  ClientResponse as Client,
+  QueueResponse as Queue,
+  QueueEntryResponse as QueueEntry,
+} from "@shared/contracts";
 import {
   Command,
   Users,
@@ -20,33 +25,6 @@ import {
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api";
 
-type Client = {
-  id: string;
-  name: string;
-  phone: string | null;
-  email: string | null;
-  createdAt: string;
-  updatedAt: string;
-};
-
-type Queue = {
-  id: string;
-  name: string;
-  establishmentName: string | null;
-  isOpen: boolean;
-  createdAt: string;
-  updatedAt: string;
-};
-
-type QueueEntry = {
-  id: string;
-  ticketNumber: number;
-  status: "En attente" | "En cours" | "Terminé";
-  arrivalTime: string;
-  updatedAt: string;
-  client: Client;
-  queue: Queue;
-};
 
 type Tab = "File d'attente" | "Clients";
 
