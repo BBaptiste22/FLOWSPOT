@@ -4,7 +4,6 @@ import { plainToInstance } from 'class-transformer';
 import type { QueueResponse } from '../shared/contracts';
 import { CreateQueueDto } from './dto/create-queue.dto';
 import { UpdateQueueDto } from './dto/update-queue.dto';
-import { Queue } from './entities/queue.entity';
 import { QueuePresenter } from './presenters/queue.presenter';
 import { QueuesService } from './queues.service';
 
