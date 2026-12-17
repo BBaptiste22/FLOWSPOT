@@ -119,6 +119,10 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
+    if (!window.localStorage.getItem("flowspot_token")) {
+      window.location.replace("/login");
+      return;
+    }
     void loadData();
   }, [loadData]);
 
@@ -395,8 +399,8 @@ export default function DashboardPage() {
           <div className="sidebar-user">
             <div className="user-avatar">AD</div>
             <div>
-              <b>Administrateur</b>
-              <small>Gestionnaire</small>
+              <b>Utilisateur connecté</b>
+              <button onClick={() => { window.localStorage.removeItem("flowspot_token"); window.localStorage.removeItem("flowspot_user"); window.location.replace("/login"); }} style={{border:0,background:"transparent",padding:0,color:"#8b879f",cursor:"pointer",fontSize:12}}>Se déconnecter</button>
             </div>
           </div>
         </div>
