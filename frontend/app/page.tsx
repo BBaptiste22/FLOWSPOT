@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "@/lib/api";
 import { FeedbackMessage } from "@/components/dashboard/feedback-message";
 import { StatusSelect } from "@/components/dashboard/status-select";
@@ -60,6 +60,21 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [isMutating, setIsMutating] = useState(false);
+  const mutationLock = useRef(false);
+
+  /** Empêche deux actions de modification de partir simultanément. */
+  function beginMutation(): boolean {
+    if (mutationLock.current) return false;
+    mutationLock.current = true;
+    setIsMutating(true);
+    return true;
+  }
+
+  function endMutation(): void {
+    mutationLock.current = false;
+    setIsMutating(false);
+  }
 
   const currentDate = new Intl.DateTimeFormat("fr-FR", {
     weekday: "long",
@@ -110,6 +125,11 @@ export default function DashboardPage() {
   // Ajouter un client
   async function addClient(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!clientName.trim()) {
+      setError("Le nom du client est obligatoire.");
+      return;
+    }
+    if (!beginMutation()) return;
     setError("");
     setSuccess("");
 
@@ -135,12 +155,19 @@ export default function DashboardPage() {
       setError(
         err instanceof Error ? err.message : "Erreur lors de la création.",
       );
+    } finally {
+      endMutation();
     }
   }
 
   // Créer une file
   async function addQueue(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!queueName.trim()) {
+      setError("Le nom de la file est obligatoire.");
+      return;
+    }
+    if (!beginMutation()) return;
     setError("");
     setSuccess("");
 
@@ -167,12 +194,19 @@ export default function DashboardPage() {
       setError(
         err instanceof Error ? err.message : "Erreur lors de la création.",
       );
+    } finally {
+      endMutation();
     }
   }
 
   // Inscrire un client dans une file
   async function addEntry(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!selectedClient || !selectedQueue) {
+      setError("Sélectionnez un client et une file valide.");
+      return;
+    }
+    if (!beginMutation()) return;
     setError("");
     setSuccess("");
 
@@ -196,6 +230,8 @@ export default function DashboardPage() {
       setError(
         err instanceof Error ? err.message : "Erreur lors de l'inscription.",
       );
+    } finally {
+      endMutation();
     }
   }
 
@@ -204,6 +240,7 @@ export default function DashboardPage() {
     id: string,
     status: QueueEntry["status"],
   ) {
+    if (!beginMutation()) return;
     setError("");
 
     try {
@@ -219,12 +256,15 @@ export default function DashboardPage() {
       setError(
         err instanceof Error ? err.message : "Erreur de modification.",
       );
+    } finally {
+      endMutation();
     }
   }
 
   // Supprimer un ticket
   async function removeEntry(id: string) {
     if (!window.confirm("Supprimer ce ticket de la file ?")) return;
+    if (!beginMutation()) return;
 
     setError("");
 
@@ -239,6 +279,8 @@ export default function DashboardPage() {
       setError(
         err instanceof Error ? err.message : "Erreur de suppression.",
       );
+    } finally {
+      endMutation();
     }
   }
 
@@ -249,6 +291,7 @@ export default function DashboardPage() {
         "Supprimer ce client ? Ses inscriptions seront également supprimées.",
       )
     ) return;
+    if (!beginMutation()) return;
 
     setError("");
 
@@ -263,6 +306,8 @@ export default function DashboardPage() {
       setError(
         err instanceof Error ? err.message : "Erreur de suppression.",
       );
+    } finally {
+      endMutation();
     }
   }
 
@@ -373,6 +418,7 @@ export default function DashboardPage() {
               className="icon-button"
               aria-label="Actualiser"
               onClick={() => void loadData()}
+              disabled={loading || isMutating}
             >
               <RefreshCw size={17} />
             </button>
@@ -587,6 +633,7 @@ export default function DashboardPage() {
                                       className="delete-button"
                                       title="Supprimer le ticket"
                                       onClick={() => void removeEntry(entry.id)}
+                                      disabled={isMutating}
                                     >
                                       <Trash2 size={16} />
                                     </button>
@@ -683,9 +730,9 @@ export default function DashboardPage() {
                         />
                       </div>
 
-                      <button type="submit" className="primary-button">
+                      <button type="submit" className="primary-button" disabled={isMutating || !clientName.trim()}>
                         <Plus size={17} />
-                        Ajouter le client
+                        {isMutating ? "Enregistrement..." : "Ajouter le client"}
                       </button>
 
                     </form>
@@ -735,6 +782,7 @@ export default function DashboardPage() {
                                 className="delete-button"
                                 title="Supprimer le client"
                                 onClick={() => void removeClient(client.id)}
+                                disabled={isMutating}
                               >
                                 <Trash2 size={16} />
                               </button>
@@ -766,6 +814,7 @@ export default function DashboardPage() {
         setQueueName={setQueueName}
         establishmentName={establishmentName}
         setEstablishmentName={setEstablishmentName}
+        isSubmitting={isMutating}
         onClose={() => setShowQueueForm(false)}
         onSubmit={addQueue}
       />
@@ -776,6 +825,7 @@ export default function DashboardPage() {
         selectedClient={selectedClient}
         setSelectedClient={setSelectedClient}
         selectedQueueName={queues.find((queue) => queue.id === selectedQueue)?.name ?? ""}
+        isSubmitting={isMutating}
         onClose={() => setShowEntryForm(false)}
         onSubmit={addEntry}
       />
