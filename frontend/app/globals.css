@@ -625,3 +625,99 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .table-head, .table-row { padding-left: 14px; padding-right: 14px; }
   .modal { padding: 20px; }
 }
+
+
+/* FLOWSPOT — palette beige chaleureuse */
+:root {
+  --ink: #302d35;
+  --muted: #898176;
+  --line: #e9e1d5;
+  --purple: #7866cf;
+  --purple-dark: #6251b7;
+  --surface: #fffdf9;
+  --canvas: #f4efe6;
+  --green: #27866c;
+}
+
+html {
+  background: var(--canvas);
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 82% 0%, rgba(196, 171, 130, .16), transparent 36rem),
+    linear-gradient(135deg, #f7f2e9 0%, #f1eadf 100%);
+  color: var(--ink);
+}
+
+.sidebar {
+  background: rgba(255, 253, 249, .96);
+  border-right-color: #e8dfd2;
+}
+
+.topbar {
+  background: rgba(255, 253, 249, .92);
+  border-bottom-color: #e8dfd2;
+}
+
+.panel,
+.stat-card {
+  background: rgba(255, 253, 249, .97);
+  border-color: #e8dfd2;
+  box-shadow: 0 6px 22px rgba(87, 67, 43, .045);
+}
+
+.workspace-switch,
+.search-bar,
+.form-input,
+.secondary-button {
+  background-color: #fffdf9;
+  border-color: #e6ddcf;
+}
+
+.table-head {
+  background: #f8f3eb;
+  border-color: #eee5d9;
+}
+
+.table-row {
+  border-top-color: #eee7dc;
+}
+
+.table-row:hover {
+  background: #fbf7f0;
+}
+
+.queue-summary {
+  background: #f8f3eb;
+  border-color: #eee5d9;
+}
+
+.empty-state {
+  color: #8d8376;
+}
+
+.modal {
+  background: #fffdf9;
+}
+
+.tip-card {
+  background: #f0ebfb;
+  border-color: #e4dcf5;
+}
+
+.help-card {
+  background: #f4f0fb;
+  border-color: #e9e1f5;
+}
+
+.nav-item.selected {
+  background: linear-gradient(90deg, #eee9fa, #f7f3fb);
+  color: #6251b7;
+}
+
+@media (max-width: 600px) {
+  body {
+    background: #f4efe6;
+  }
+}
