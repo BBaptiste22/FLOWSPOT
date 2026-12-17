@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
@@ -66,7 +66,7 @@ export class AuthService {
 
   async updateUserRole(id: string, role: UserRole) {
     const user = await this.users.findOne({ where: { id } });
-    if (!user) throw new UnauthorizedException('Utilisateur introuvable.');
+    if (!user) throw new NotFoundException('Utilisateur introuvable.');
     user.role = role;
     user.permissionMask = ROLE_PERMISSIONS[role];
     const saved = await this.users.save(user);
