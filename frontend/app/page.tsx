@@ -5,6 +5,10 @@ import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api";
 import { FeedbackMessage } from "@/components/dashboard/feedback-message";
 import { StatusSelect } from "@/components/dashboard/status-select";
+import {
+  QueueCreationDialog,
+  QueueEntryDialog,
+} from "@/components/dashboard/dashboard-dialogs";
 import type {
   ClientResponse as Client,
   CreateClientInput,
@@ -757,131 +761,25 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* MODALE CREATION FILE */}
-      {showQueueForm && (
-        <div className="modal-overlay">
-          <div className="modal">
+      <QueueCreationDialog
+        open={showQueueForm}
+        queueName={queueName}
+        setQueueName={setQueueName}
+        establishmentName={establishmentName}
+        setEstablishmentName={setEstablishmentName}
+        onClose={() => setShowQueueForm(false)}
+        onSubmit={addQueue}
+      />
 
-            <div className="modal-header">
-              <div>
-                <h2>Créer une file d'attente</h2>
-                <p>Configurez votre nouvelle file.</p>
-              </div>
-
-              <button
-                className="icon-button"
-                onClick={() => setShowQueueForm(false)}
-                aria-label="Fermer"
-              >
-                <X size={19} />
-              </button>
-            </div>
-
-            <form onSubmit={addQueue}>
-
-              <label>Nom de la file</label>
-              <input
-                className="form-input"
-                placeholder="Ex : Accueil, SAV, Caisse..."
-                value={queueName}
-                onChange={(e) => setQueueName(e.target.value)}
-                maxLength={120}
-                required
-              />
-
-              <label>Nom de l'établissement</label>
-              <input
-                className="form-input"
-                placeholder="Ex : Mon magasin"
-                value={establishmentName}
-                onChange={(e) => setEstablishmentName(e.target.value)}
-                maxLength={160}
-              />
-
-              <div className="modal-actions">
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={() => setShowQueueForm(false)}
-                >
-                  Annuler
-                </button>
-
-                <button type="submit" className="primary-button">
-                  <Plus size={16} />
-                  Créer la file
-                </button>
-              </div>
-
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* MODALE INSCRIPTION CLIENT */}
-      {showEntryForm && (
-        <div className="modal-overlay">
-          <div className="modal">
-
-            <div className="modal-header">
-              <div>
-                <h2>Ajouter un client</h2>
-                <p>Inscrivez un client dans la file sélectionnée.</p>
-              </div>
-
-              <button
-                className="icon-button"
-                onClick={() => setShowEntryForm(false)}
-                aria-label="Fermer"
-              >
-                <X size={19} />
-              </button>
-            </div>
-
-            <form onSubmit={addEntry}>
-
-              <label>File sélectionnée</label>
-              <input
-                className="form-input"
-                value={queues.find((q) => q.id === selectedQueue)?.name ?? ""}
-                disabled
-              />
-
-              <label>Client</label>
-              <select
-                className="form-input"
-                value={selectedClient}
-                onChange={(e) => setSelectedClient(e.target.value)}
-                required
-              >
-                <option value="">Sélectionner un client</option>
-
-                {clients.map((client) => (
-                  <option key={client.id} value={client.id}>
-                    {client.name} — {client.phone || "Sans téléphone"}
-                  </option>
-                ))}
-              </select>
-
-              <div className="modal-actions">
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={() => setShowEntryForm(false)}
-                >
-                  Annuler
-                </button>
-
-                <button type="submit" className="primary-button">
-                  <Plus size={16} />
-                  Inscrire dans la file
-                </button>
-              </div>
-
-            </form>
-          </div>
-        </div>
-      )}
+      <QueueEntryDialog
+        open={showEntryForm}
+        clients={clients}
+        selectedClient={selectedClient}
+        setSelectedClient={setSelectedClient}
+        selectedQueueName={queues.find((queue) => queue.id === selectedQueue)?.name ?? ""}
+        onClose={() => setShowEntryForm(false)}
+        onSubmit={addEntry}
+      />
 
     </main>
   );
