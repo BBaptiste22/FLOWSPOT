@@ -1,31 +1,53 @@
 # FLOWSPOT
 
-Plateforme web de gestion de files d'attente.
+Application web de gestion de files d'attente et de clients.
 
-## Structure
+FLOWSPOT permet de créer des files d'attente, d'enregistrer des clients, de les inscrire dans une file et de suivre l'avancement de leurs tickets.
 
-- `frontend/` : Next.js, React et TypeScript.
-- `backend/` : NestJS, TypeScript et PostgreSQL (TypeORM).
+## Architecture
+
+- `frontend/` : Next.js 15, React 19 et TypeScript.
+- `backend/` : NestJS 11, TypeScript et TypeORM.
+- Base de données : PostgreSQL.
+- Contrats TypeScript partagés : `backend/src/shared/`, consommés par le frontend via l'alias `@shared/*`.
+
+Le backend est organisé par fonctionnalité : `clients/`, `queues/` et `queue-entries/`. Chaque fonctionnalité sépare ses DTO, entités, presenters, controller et service.
+
+Les controllers valident les entrées via le `ValidationPipe` global, délèguent la logique métier aux services et convertissent les entités en presenters avec `plainToInstance()`.
 
 ## Prérequis
 
-- Node.js 20+
-- npm
-- PostgreSQL 15+
+- Node.js 20 ou supérieur.
+- npm.
+- PostgreSQL 15 ou supérieur.
 
-## Démarrage du frontend
+## Configuration
 
-```bash
-cd frontend
-npm install
-npm run dev
+### Backend
+
+Dans le dossier `backend`, crée un fichier `.env` à partir de `.env.example` et renseigne les paramètres de connexion PostgreSQL ainsi que le port de l'API.
+
+Variables couramment utilisées :
+
+- `PORT` : port HTTP du backend (3001 par défaut).
+- `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` : connexion PostgreSQL.
+- `DB_SYNCHRONIZE` : synchronisation automatique du schéma TypeORM. À désactiver en production.
+
+Crée une base PostgreSQL nommée `flowspot` si tu conserves la valeur par défaut.
+
+### Frontend
+
+Le frontend peut utiliser `NEXT_PUBLIC_API_URL` pour définir l'URL de l'API. Par défaut :
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:3001/api
 ```
 
-Ouvrir http://localhost:3000.
+## Installation et lancement
 
-## Démarrage du backend
+Ouvre deux terminaux.
 
-Créer une base PostgreSQL `flowspot`, puis copier `.env.example` vers `.env` et adapter les identifiants.
+Terminal 1 — backend :
 
 ```bash
 cd backend
@@ -33,8 +55,43 @@ npm install
 npm run start:dev
 ```
 
-L'API sera disponible sur http://localhost:3001/api.
+L'API est disponible sur http://localhost:3001/api.
 
-## État actuel
+Terminal 2 — frontend :
 
-Le frontend utilise des données de démonstration pour construire l'interface. Le backend expose une route de santé et une première API de files d'attente connectée à PostgreSQL. L'authentification, les comptes professionnels, les WebSockets et les notifications seront ajoutés dans les prochaines étapes.
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+L'application est disponible sur http://localhost:3000.
+
+## Fonctionnalités disponibles
+
+- Création et consultation des files d'attente.
+- Création et consultation des clients.
+- Inscription d'un client dans une file.
+- Consultation des tickets d'une file.
+- Modification du statut d'un ticket (En attente, En cours, Terminé).
+- Suppression d'un ticket ou d'un client.
+
+Les données affichées par l'interface sont chargées depuis l'API NestJS et la base PostgreSQL. Aucun jeu de données fictives n'alimente les listes de clients, de files ou de tickets.
+
+## Vérifications
+
+Backend :
+
+```bash
+cd backend
+npm run build
+npm run lint
+```
+
+Frontend :
+
+```bash
+cd frontend
+npx tsc --noEmit
+npm run build
+```
