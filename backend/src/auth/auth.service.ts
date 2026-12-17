@@ -47,7 +47,7 @@ export class AuthService {
   private async createSession(user: User) {
     const accessToken = await this.jwt.signAsync(
       { sub: user.id, email: user.email, name: user.name },
-      { expiresIn: this.config.get<string>('JWT_EXPIRES_IN', '8h') },
+      { expiresIn: Number(this.config.get<string>('JWT_EXPIRES_IN_SECONDS', '28800')) },
     );
     return {
       accessToken,
