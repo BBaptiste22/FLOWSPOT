@@ -23,8 +23,10 @@ export class AuthService {
       throw new ConflictException('Cette adresse e-mail est déjà utilisée.');
     }
 
-    const isConfiguredAdmin = email === this.config.get<string>('ADMIN_EMAIL', '').trim().toLowerCase();
-    const role = isConfiguredAdmin ? UserRole.ADMIN : UserRole.EMPLOYEE;
+    // Toute nouvelle inscription reçoit le rôle EMPLOYEE par défaut.
+    // Le rôle ADMIN est attribué explicitement depuis la base de données
+    // ou par un administrateur déjà autorisé.
+    const role = UserRole.EMPLOYEE;
     const user = this.users.create({
       name: dto.name.trim(),
       email,
@@ -47,13 +49,6 @@ export class AuthService {
       throw new UnauthorizedException('Adresse e-mail ou mot de passe incorrect.');
     }
 
-    // Permet de promouvoir un compte existant via ADMIN_EMAIL dans le fichier .env.
-    if (email === this.config.get<string>('ADMIN_EMAIL', '').trim().toLowerCase()
-      && user.role !== UserRole.ADMIN) {
-      user.role = UserRole.ADMIN;
-      user.permissionMask = ROLE_PERMISSIONS[UserRole.ADMIN];
-      await this.users.save(user);
-    }
     return this.createSession(user);
   }
 
