@@ -10,6 +10,7 @@ type QueueCreationDialogProps = {
   setQueueName: Dispatch<SetStateAction<string>>;
   establishmentName: string;
   setEstablishmentName: Dispatch<SetStateAction<string>>;
+  isSubmitting: boolean;
   onClose: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 };
@@ -21,6 +22,7 @@ export function QueueCreationDialog({
   setQueueName,
   establishmentName,
   setEstablishmentName,
+  isSubmitting,
   onClose,
   onSubmit,
 }: QueueCreationDialogProps) {
@@ -28,20 +30,21 @@ export function QueueCreationDialog({
 
   return (
     <div className="modal-overlay">
-      <div className="modal">
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="queue-dialog-title">
         <div className="modal-header">
           <div>
-            <h2>Créer une file d'attente</h2>
+            <h2 id="queue-dialog-title">Créer une file d'attente</h2>
             <p>Configurez votre nouvelle file.</p>
           </div>
-          <button className="icon-button" onClick={onClose} aria-label="Fermer">
+          <button type="button" className="icon-button" onClick={onClose} aria-label="Fermer" disabled={isSubmitting}>
             <X size={19} />
           </button>
         </div>
 
         <form onSubmit={onSubmit}>
-          <label>Nom de la file</label>
+          <label htmlFor="queue-name">Nom de la file</label>
           <input
+            id="queue-name"
             className="form-input"
             placeholder="Ex : Accueil, SAV, Caisse..."
             value={queueName}
@@ -50,8 +53,9 @@ export function QueueCreationDialog({
             required
           />
 
-          <label>Nom de l'établissement</label>
+          <label htmlFor="establishment-name">Nom de l'établissement</label>
           <input
+            id="establishment-name"
             className="form-input"
             placeholder="Ex : Mon magasin"
             value={establishmentName}
@@ -60,12 +64,12 @@ export function QueueCreationDialog({
           />
 
           <div className="modal-actions">
-            <button type="button" className="secondary-button" onClick={onClose}>
+            <button type="button" className="secondary-button" onClick={onClose} disabled={isSubmitting}>
               Annuler
             </button>
-            <button type="submit" className="primary-button">
+            <button type="submit" className="primary-button" disabled={isSubmitting || !queueName.trim()}>
               <Plus size={16} />
-              Créer la file
+              {isSubmitting ? "Création..." : "Créer la file"}
             </button>
           </div>
         </form>
@@ -80,6 +84,7 @@ type QueueEntryDialogProps = {
   selectedClient: string;
   setSelectedClient: Dispatch<SetStateAction<string>>;
   selectedQueueName: string;
+  isSubmitting: boolean;
   onClose: () => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 };
@@ -91,6 +96,7 @@ export function QueueEntryDialog({
   selectedClient,
   setSelectedClient,
   selectedQueueName,
+  isSubmitting,
   onClose,
   onSubmit,
 }: QueueEntryDialogProps) {
@@ -98,23 +104,24 @@ export function QueueEntryDialog({
 
   return (
     <div className="modal-overlay">
-      <div className="modal">
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="entry-dialog-title">
         <div className="modal-header">
           <div>
-            <h2>Ajouter un client</h2>
+            <h2 id="entry-dialog-title">Ajouter un client</h2>
             <p>Inscrivez un client dans la file sélectionnée.</p>
           </div>
-          <button className="icon-button" onClick={onClose} aria-label="Fermer">
+          <button type="button" className="icon-button" onClick={onClose} aria-label="Fermer" disabled={isSubmitting}>
             <X size={19} />
           </button>
         </div>
 
         <form onSubmit={onSubmit}>
-          <label>File sélectionnée</label>
-          <input className="form-input" value={selectedQueueName} disabled />
+          <label htmlFor="entry-queue">File sélectionnée</label>
+          <input id="entry-queue" className="form-input" value={selectedQueueName} disabled />
 
-          <label>Client</label>
+          <label htmlFor="entry-client">Client</label>
           <select
+            id="entry-client"
             className="form-input"
             value={selectedClient}
             onChange={(event) => setSelectedClient(event.target.value)}
@@ -129,12 +136,12 @@ export function QueueEntryDialog({
           </select>
 
           <div className="modal-actions">
-            <button type="button" className="secondary-button" onClick={onClose}>
+            <button type="button" className="secondary-button" onClick={onClose} disabled={isSubmitting}>
               Annuler
             </button>
-            <button type="submit" className="primary-button">
+            <button type="submit" className="primary-button" disabled={isSubmitting || !selectedClient || !selectedQueueName}>
               <Plus size={16} />
-              Inscrire dans la file
+              {isSubmitting ? "Inscription..." : "Inscrire dans la file"}
             </button>
           </div>
         </form>
