@@ -13,6 +13,7 @@ import {
 import type { QueueEntryResponse } from '../shared/contracts';
 import { CreateQueueEntryDto } from './dto/create-queue-entry.dto';
 import { UpdateQueueEntryDto } from './dto/update-queue-entry.dto';
+import { FindQueueEntriesDto } from './dto/find-queue-entries.dto';
 import { QueueEntriesService } from './queue-entries.service';
 
 @Controller('queue-entries')
@@ -25,8 +26,8 @@ export class QueueEntriesController {
   }
 
   @Get()
-  findAll(@Query('queueId') queueId?: string): Promise<QueueEntryResponse[]> {
-    return this.entriesService.findAll(queueId);
+  findAll(@Query() query: FindQueueEntriesDto): Promise<QueueEntryResponse[]> {
+    return this.entriesService.findAll(query.queueId);
   }
 
   @Patch(':id')
