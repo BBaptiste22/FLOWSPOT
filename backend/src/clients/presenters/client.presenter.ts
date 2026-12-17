@@ -1,7 +1,6 @@
-import { Expose, Transform, plainToInstance } from 'class-transformer';
+import { Expose, Transform } from 'class-transformer';
 
 import type { ClientResponse } from '../../shared/contracts';
-import { Client } from '../entities/client.entity';
 
 export class ClientPresenter implements ClientResponse {
   @Expose()
@@ -27,10 +26,4 @@ export class ClientPresenter implements ClientResponse {
     value instanceof Date ? value.toISOString() : value,
   )
   updatedAt!: string;
-
-  static toResponse(client: Client): ClientResponse {
-    return plainToInstance(ClientPresenter, client, {
-      excludeExtraneousValues: true,
-    });
-  }
 }
