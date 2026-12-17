@@ -1,8 +1,11 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
+import { plainToInstance } from 'class-transformer';
 
 import type { QueueResponse } from '../shared/contracts';
 import { CreateQueueDto } from './dto/create-queue.dto';
 import { UpdateQueueDto } from './dto/update-queue.dto';
+import { Queue } from './entities/queue.entity';
+import { QueuePresenter } from './presenters/queue.presenter';
 import { QueuesService } from './queues.service';
 
 @Controller('queues')
@@ -10,25 +13,29 @@ export class QueuesController {
   constructor(private readonly queuesService: QueuesService) {}
 
   @Post()
-  create(@Body() dto: CreateQueueDto): Promise<QueueResponse> {
-    return this.queuesService.create(dto);
+  async create(@Body() dto: CreateQueueDto): Promise<QueueResponse> {
+    const queue = await this.queuesService.create(dto);
+    return plainToInstance(QueuePresenter, queue, { excludeExtraneousValues: true });
   }
 
   @Get()
-  findAll(): Promise<QueueResponse[]> {
-    return this.queuesService.findAll();
+  async findAll(): Promise<QueueResponse[]> {
+    const queues = await this.queuesService.findAll();
+    return plainToInstance(QueuePresenter, queues, { excludeExtraneousValues: true });
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<QueueResponse> {
-    return this.queuesService.findOne(id);
+  async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<QueueResponse> {
+    const queue = await this.queuesService.findOne(id);
+    return plainToInstance(QueuePresenter, queue, { excludeExtraneousValues: true });
   }
 
   @Patch(':id')
-  update(
+  async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateQueueDto,
   ): Promise<QueueResponse> {
-    return this.queuesService.update(id, dto);
+    const queue = await this.queuesService.update(id, dto);
+    return plainToInstance(QueuePresenter, queue, { excludeExtraneousValues: true });
   }
 }
