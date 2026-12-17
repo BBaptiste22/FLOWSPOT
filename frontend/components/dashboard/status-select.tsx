@@ -23,11 +23,12 @@ export function isQueueEntryStatus(value: string): value is QueueEntryStatus {
 
 type StatusSelectProps = {
   status: QueueEntryStatus;
+  disabled?: boolean;
   onStatusChange: (status: QueueEntryStatus) => void;
 };
 
 /** Champ contrôlé permettant de modifier le statut d'un ticket. */
-export function StatusSelect({ status, onStatusChange }: StatusSelectProps) {
+export function StatusSelect({ status, disabled = false, onStatusChange }: StatusSelectProps) {
   function handleChange(event: ChangeEvent<HTMLSelectElement>): void {
     const nextStatus = event.currentTarget.value;
 
@@ -48,6 +49,7 @@ export function StatusSelect({ status, onStatusChange }: StatusSelectProps) {
       className={`status-select ${statusClass}`}
       value={status}
       onChange={handleChange}
+      disabled={disabled}
       aria-label="Statut du ticket"
     >
       {QUEUE_ENTRY_STATUSES.map((option) => (
