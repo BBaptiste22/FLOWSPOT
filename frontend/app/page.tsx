@@ -2,6 +2,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { apiRequest } from "@/lib/api";
+import { FeedbackMessage } from "@/components/dashboard/feedback-message";
+import { StatusSelect } from "@/components/dashboard/status-select";
 import type {
   ClientResponse as Client,
   CreateClientInput,
@@ -25,9 +28,6 @@ import {
   RefreshCw,
   Building2,
 } from "lucide-react";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api";
 
 
 type Tab = "File d'attente" | "Clients";
@@ -64,39 +64,6 @@ export default function DashboardPage() {
     month: "long",
     year: "numeric",
   }).format(new Date());
-
-  // Appel API générique
-  async function apiRequest<T>(
-    endpoint: string,
-    options: RequestInit = {},
-  ): Promise<T> {
-    const response = await fetch(`${API_URL}${endpoint}`, {
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...options.headers,
-      },
-      cache: "no-store",
-    });
-
-    if (!response.ok) {
-      const result = await response.json().catch(() => null);
-
-      const message = Array.isArray(result?.message)
-        ? result.message.join(", ")
-        : result?.message;
-
-      throw new Error(
-        message || `Erreur API (${response.status})`,
-      );
-    }
-
-    if (response.status === 204) {
-      return undefined as T;
-    }
-
-    return response.json();
-  }
 
   // Charger les données PostgreSQL
   const loadData = useCallback(async () => {
@@ -439,21 +406,19 @@ export default function DashboardPage() {
 
           {/* MESSAGES */}
           {error && (
-            <div className="alert-message alert-error">
-              {error}
-              <button onClick={() => setError("")}>
-                <X size={15} />
-              </button>
-            </div>
+            <FeedbackMessage
+              message={error}
+              variant="error"
+              onDismiss={() => setError("")}
+            />
           )}
 
           {success && (
-            <div className="alert-message alert-success">
-              {success}
-              <button onClick={() => setSuccess("")}>
-                <X size={15} />
-              </button>
-            </div>
+            <FeedbackMessage
+              message={success}
+              variant="success"
+              onDismiss={() => setSuccess("")}
+            />
           )}
 
           {loading ? (
@@ -606,26 +571,12 @@ export default function DashboardPage() {
                                   </span>
 
                                   <span>
-                                    <select
-                                      className={`status-select ${
-                                        entry.status === "Terminé"
-                                          ? "status-done"
-                                          : entry.status === "En cours"
-                                            ? "status-progress"
-                                            : "status-waiting"
-                                      }`}
-                                      value={entry.status}
-                                      onChange={(e) =>
-                                        void updateStatus(
-                                          entry.id,
-                                          e.target.value as QueueEntry["status"],
-                                        )
+                                    <StatusSelect
+                                      status={entry.status}
+                                      onStatusChange={(status) =>
+                                        void updateStatus(entry.id, status)
                                       }
-                                    >
-                                      <option>En attente</option>
-                                      <option>En cours</option>
-                                      <option>Terminé</option>
-                                    </select>
+                                    />
                                   </span>
 
                                   <span>
