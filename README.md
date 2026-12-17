@@ -34,17 +34,8 @@ Variables couramment utilisées :
 - `DB_SYNCHRONIZE` : synchronisation automatique du schéma TypeORM. À désactiver en production.
 - `JWT_SECRET` : clé secrète utilisée pour signer les tokens JWT.
 - `JWT_EXPIRES_IN_SECONDS` : durée de validité du token en secondes.
-- `ADMIN_EMAIL` : adresse e-mail du compte administrateur initial ou d'un compte existant à promouvoir.
 
 Crée une base PostgreSQL nommée `flowspot` si tu conserves la valeur par défaut.
-
-### Frontend
-
-Le frontend peut utiliser `NEXT_PUBLIC_API_URL` pour définir l'URL de l'API. Par défaut :
-
-```env
-NEXT_PUBLIC_API_URL=http://localhost:3001/api
-```
 
 ## Installation et lancement
 
@@ -80,9 +71,22 @@ FLOWSPOT utilise un contrôle d'accès basé sur les rôles (RBAC) avec un masqu
 | `EMPLOYEE` | Lecture et modification des clients, files et tickets. |
 | `VIEWER` | Consultation des clients, files et tickets uniquement. |
 
-Le premier compte dont l'adresse correspond à `ADMIN_EMAIL` reçoit le rôle `ADMIN`. Pour promouvoir un compte existant, renseigne son adresse dans `backend/.env`, redémarre le backend puis reconnecte-toi. Les autres inscriptions reçoivent le rôle `EMPLOYEE`.
+Le rôle est stocké dans la colonne `role` de la table `users`, et le masque correspondant dans `permissionMask`. Toute nouvelle inscription reçoit le rôle `EMPLOYEE`. Aucun e-mail administrateur n'est configuré dans le fichier `.env`.
 
-Un administrateur peut consulter les utilisateurs avec `GET /api/auth/users` et modifier un rôle avec `PATCH /api/auth/users/:id/role`, en envoyant par exemple `{ \"role\": \"VIEWER\" }`. Ces deux routes exigent la permission `ROLE_MANAGE`.
+### Désigner le premier administrateur
+
+Comme la route de modification des rôles est réservée aux administrateurs, le premier compte ADMIN doit être désigné directement dans PostgreSQL. Après avoir créé ton compte normalement, exécute cette requête en remplaçant l'adresse e-mail :
+
+```sql
+UPDATE users
+SET role = 'ADMIN',
+    "permissionMask" = 127
+WHERE email = 'ton-adresse-email@example.com';
+```
+
+La colonne `permissionMask` doit correspondre au rôle : `ADMIN = 127`, `EMPLOYEE = 63`, `VIEWER = 21`. Pour les changements suivants, un administrateur peut utiliser l'API.
+
+Un administrateur peut consulter les utilisateurs avec `GET /api/auth/users` et modifier un rôle avec `PATCH /api/auth/users/:id/role`, en envoyant par exemple `{ "role": "VIEWER" }`. Ces deux routes exigent la permission `ROLE_MANAGE`.
 
 ## Fonctionnalités disponibles
 
