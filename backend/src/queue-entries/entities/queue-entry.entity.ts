@@ -1,8 +1,8 @@
-
 import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
@@ -19,6 +19,9 @@ export enum QueueEntryStatus {
 }
 
 @Entity('queue_entries')
+@Index('UQ_queue_entries_queue_ticket_number', ['queue', 'ticketNumber'], {
+  unique: true,
+})
 export class QueueEntry {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
