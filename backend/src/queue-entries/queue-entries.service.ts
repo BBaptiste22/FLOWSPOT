@@ -2,13 +2,11 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import type { QueueEntryResponse } from '../shared/contracts';
 import { Client } from '../clients/entities/client.entity';
 import { Queue } from '../queues/entities/queue.entity';
 import { CreateQueueEntryDto } from './dto/create-queue-entry.dto';
 import { UpdateQueueEntryDto } from './dto/update-queue-entry.dto';
 import { QueueEntry, QueueEntryStatus } from './entities/queue-entry.entity';
-import { QueueEntryPresenter } from './presenters/queue-entry.presenter';
 
 @Injectable()
 export class QueueEntriesService {
@@ -21,7 +19,7 @@ export class QueueEntriesService {
     private readonly queuesRepository: Repository<Queue>,
   ) {}
 
-  async create(dto: CreateQueueEntryDto): Promise<QueueEntryResponse> {
+  async create(dto: CreateQueueEntryDto): Promise<QueueEntry> {
     const client = await this.clientsRepository.findOne({ where: { id: dto.clientId } });
     if (!client) throw new NotFoundException('Client introuvable');
 
@@ -51,20 +49,18 @@ export class QueueEntriesService {
       ticketNumber: (lastEntry?.ticketNumber ?? 0) + 1,
       status: QueueEntryStatus.WAITING,
     });
-    const savedEntry = await this.entriesRepository.save(entry);
-    return QueueEntryPresenter.toResponse(savedEntry);
+    return this.entriesRepository.save(entry);
   }
 
-  async findAll(queueId?: string): Promise<QueueEntryResponse[]> {
-    const entries = await this.entriesRepository.find({
+  async findAll(queueId?: string): Promise<QueueEntry[]> {
+    return this.entriesRepository.find({
       where: queueId ? { queue: { id: queueId } } : {},
       relations: { client: true, queue: true },
       order: { arrivalTime: 'ASC' },
     });
-    return entries.map((entry) => QueueEntryPresenter.toResponse(entry));
   }
 
-  async update(id: string, dto: UpdateQueueEntryDto): Promise<QueueEntryResponse> {
+  async update(id: string, dto: UpdateQueueEntryDto): Promise<QueueEntry> {
     const entry = await this.entriesRepository.findOne({
       where: { id },
       relations: { client: true, queue: true },
@@ -72,8 +68,7 @@ export class QueueEntriesService {
     if (!entry) throw new NotFoundException('Ticket introuvable');
 
     entry.status = dto.status;
-    const updatedEntry = await this.entriesRepository.save(entry);
-    return QueueEntryPresenter.toResponse(updatedEntry);
+    return this.entriesRepository.save(entry);
   }
 
   async remove(id: string): Promise<void> {
