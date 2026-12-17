@@ -511,6 +511,7 @@ export default function DashboardPage() {
                       <button
                         className="primary-button"
                         onClick={() => setShowQueueForm(true)}
+                        disabled={isMutating}
                       >
                         <Plus size={17} />
                         Créer une file
@@ -572,6 +573,7 @@ export default function DashboardPage() {
                             className="primary-button"
                             onClick={() => setShowEntryForm(true)}
                             disabled={
+                              isMutating ||
                               !queues.find((q) => q.id === selectedQueue)?.isOpen ||
                               clients.length === 0
                             }
@@ -622,6 +624,7 @@ export default function DashboardPage() {
                                   <span>
                                     <StatusSelect
                                       status={entry.status}
+                                      disabled={isMutating}
                                       onStatusChange={(status) =>
                                         void updateStatus(entry.id, status)
                                       }
@@ -665,6 +668,7 @@ export default function DashboardPage() {
                       <button
                         className="primary-button"
                         onClick={() => setShowQueueForm(true)}
+                        disabled={isMutating}
                       >
                         <Plus size={17} />
                         Créer une file
@@ -704,6 +708,7 @@ export default function DashboardPage() {
                           placeholder="Ex : Jean Dupont"
                           value={clientName}
                           onChange={(e) => setClientName(e.target.value)}
+                          maxLength={120}
                           required
                         />
                       </div>
@@ -716,6 +721,7 @@ export default function DashboardPage() {
                           placeholder="Ex : 06 12 34 56 78"
                           value={clientPhone}
                           onChange={(e) => setClientPhone(e.target.value)}
+                          maxLength={20}
                         />
                       </div>
 
@@ -727,6 +733,7 @@ export default function DashboardPage() {
                           placeholder="Ex : jean@email.fr"
                           value={clientEmail}
                           onChange={(e) => setClientEmail(e.target.value)}
+                          maxLength={160}
                         />
                       </div>
 
