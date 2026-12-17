@@ -239,6 +239,26 @@ export default function DashboardPage() {
     }
   }
 
+  // Ouvrir ou fermer une file d'attente
+  async function toggleQueueStatus(queue: Queue) {
+    if (!beginMutation()) return;
+    setError("");
+    setSuccess("");
+
+    try {
+      await apiRequest<Queue>(`/queues/${queue.id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ isOpen: !queue.isOpen }),
+      });
+      await loadData();
+      setSuccess(queue.isOpen ? "File d'attente fermée." : "File d'attente ouverte.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erreur lors du changement de statut.");
+    } finally {
+      endMutation();
+    }
+  }
+
   // Modifier le statut d'un ticket
   async function updateStatus(
     id: string,
@@ -573,7 +593,20 @@ export default function DashboardPage() {
                             </p>
                           </div>
 
-                          <button
+                          <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                            <button
+                              className="primary-button"
+                              onClick={() => {
+                                const queue = queues.find((item) => item.id === selectedQueue);
+                                if (queue) void toggleQueueStatus(queue);
+                              }}
+                              disabled={isMutating}
+                            >
+                              {queues.find((item) => item.id === selectedQueue)?.isOpen
+                                ? "Fermer la file"
+                                : "Rouvrir la file"}
+                            </button>
+                            <button
                             className="primary-button"
                             onClick={() => setShowEntryForm(true)}
                             disabled={
@@ -584,7 +617,8 @@ export default function DashboardPage() {
                           >
                             <Plus size={17} />
                             Ajouter un client
-                          </button>
+                            </button>
+                          </div>
                         </div>
 
                         <div className="customer-table">
