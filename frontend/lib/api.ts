@@ -13,7 +13,7 @@ function getErrorMessage(payload: unknown): string | undefined {
 
   const message = (payload as ApiErrorPayload).message;
 
-  if (typeof message === "string" && message.length > 0) {
+  if (typeof message === "string" && message.trim().length > 0) {
     return message;
   }
 
@@ -30,27 +30,41 @@ function getErrorMessage(payload: unknown): string | undefined {
 /**
  * Envoie une requête HTTP à l'API FLOWSPOT.
  *
- * Le type générique décrit la forme attendue par l'appelant. Les données
- * provenant du réseau restent des données externes et doivent être validées
- * si une validation d'exécution stricte est nécessaire.
+ * Les en-têtes sont construits avec Headers afin de prendre en charge les
+ * objets Headers, les tuples et les objets simples acceptés par fetch.
+ * Les erreurs réseau et HTTP sont converties en messages exploitables.
  *
  * @param endpoint Chemin relatif à la racine de l'API.
  * @param options Options natives de fetch.
  * @returns La réponse désérialisée dans le type attendu.
- * @throws Une erreur contenant le message retourné par l'API.
+ * @throws Une erreur si le serveur est inaccessible ou retourne un statut HTTP en erreur.
  */
 export async function apiRequest<T>(
   endpoint: string,
   options: RequestInit = {},
 ): Promise<T> {
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
-    cache: "no-store",
-  });
+  if (!endpoint.startsWith("/") || endpoint.startsWith("//")) {
+    throw new Error("Le chemin de l'API est invalide.");
+  }
+
+  const headers = new Headers(options.headers);
+  headers.set("Accept", "application/json");
+
+  if (options.body && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  let response: Response;
+
+  try {
+    response = await fetch(`${API_URL}${endpoint}`, {
+      ...options,
+      headers,
+      cache: "no-store",
+    });
+  } catch {
+    throw new Error("Impossible de joindre le serveur. Vérifiez que l'API est démarrée.");
+  }
 
   if (!response.ok) {
     const payload: unknown = await response.json().catch(() => null);
@@ -63,6 +77,9 @@ export async function apiRequest<T>(
     return undefined as T;
   }
 
-  const payload: unknown = await response.json();
+  const payload: unknown = await response.json().catch(() => {
+    throw new Error("La réponse du serveur est invalide.");
+  });
+
   return payload as T;
 }
