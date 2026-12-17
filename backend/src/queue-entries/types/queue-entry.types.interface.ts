@@ -1,6 +1,6 @@
 
-import { ClientInterface } from '../../clients/interfaces/client.interface';
-import { QueueInterface } from '../../queues/interfaces/queue.interface';
+import { ClientInterface } from '../../clients/types/client.types.interfaces';
+import { QueueInterface } from '../../queues/types/queue.types.interface';
 
 export interface QueueEntryInterface {
   id: string;

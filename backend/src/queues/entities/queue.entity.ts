@@ -8,7 +8,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { QueueInterface } from '../interfaces/queue.interface';
+import { QueueInterface } from '../types/queue.types.interface';
 import { QueueEntry } from '../../queue-entries/entities/queue-entry.entity';
 
 @Entity('queues')
