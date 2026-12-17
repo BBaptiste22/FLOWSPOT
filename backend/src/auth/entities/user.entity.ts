@@ -1,4 +1,5 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { ROLE_PERMISSIONS, UserRole } from '../permissions';
 
 @Entity('users')
 export class User {
@@ -13,6 +14,12 @@ export class User {
 
   @Column({ type: 'varchar', length: 255, select: false })
   passwordHash!: string;
+
+  @Column({ type: 'varchar', length: 20, default: UserRole.EMPLOYEE })
+  role!: UserRole;
+
+  @Column({ type: 'integer', default: ROLE_PERMISSIONS[UserRole.EMPLOYEE] })
+  permissionMask!: number;
 
   @CreateDateColumn()
   createdAt!: Date;
