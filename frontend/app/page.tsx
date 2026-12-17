@@ -28,7 +28,6 @@ import {
   Clock,
   Ticket,
   Trash2,
-  X,
   RefreshCw,
   Building2,
 } from "lucide-react";
