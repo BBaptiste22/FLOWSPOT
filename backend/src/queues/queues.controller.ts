@@ -3,6 +3,7 @@ import { plainToInstance } from 'class-transformer';
 import type { QueueResponse } from '../shared/contracts';
 import { CreateQueueDto } from './dto/create-queue.dto';
 import { UpdateQueueDto } from './dto/update-queue.dto';
+import { UpdateQueueStatusDto } from './dto/update-queue-status.dto';
 import { QueuePresenter } from './presenters/queue.presenter';
 import { QueuesService } from './queues.service';
 
@@ -25,6 +26,16 @@ export class QueuesController {
   @Get(':id')
   async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<QueueResponse> {
     const queue = await this.queuesService.findOne(id);
+    return plainToInstance(QueuePresenter, queue, { excludeExtraneousValues: true });
+  }
+
+  @Patch(':id/status')
+  async updateStatus(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateQueueStatusDto,
+  ): Promise<QueueResponse> {
+    const statusDto = plainToInstance(UpdateQueueStatusDto, dto);
+    const queue = await this.queuesService.updateStatus(id, statusDto.isOpen);
     return plainToInstance(QueuePresenter, queue, { excludeExtraneousValues: true });
   }
 
