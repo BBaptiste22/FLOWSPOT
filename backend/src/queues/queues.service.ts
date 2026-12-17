@@ -40,6 +40,13 @@ export class QueuesService {
     return this.findOneEntity(id);
   }
 
+  /** Modifie uniquement l'état ouvert/fermé d'une file d'attente. */
+  async updateStatus(id: string, isOpen: boolean): Promise<Queue> {
+    const queue = await this.findOneEntity(id);
+    queue.isOpen = isOpen;
+    return this.queuesRepository.save(queue);
+  }
+
   /** Met à jour une file existante avec les champs transmis. */
   async update(id: string, dto: UpdateQueueDto): Promise<Queue> {
     const queue = await this.findOneEntity(id);
