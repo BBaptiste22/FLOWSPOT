@@ -2,11 +2,9 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import type { QueueResponse } from '../shared/contracts';
 import { CreateQueueDto } from './dto/create-queue.dto';
 import { UpdateQueueDto } from './dto/update-queue.dto';
 import { Queue } from './entities/queue.entity';
-import { QueuePresenter } from './presenters/queue.presenter';
 
 @Injectable()
 export class QueuesService {
@@ -15,18 +13,17 @@ export class QueuesService {
     private readonly queuesRepository: Repository<Queue>,
   ) {}
 
-  async create(dto: CreateQueueDto): Promise<QueueResponse> {
+  async create(dto: CreateQueueDto): Promise<Queue> {
     const queue = this.queuesRepository.create({
       name: dto.name,
       establishmentName: dto.establishmentName ?? null,
       isOpen: dto.isOpen ?? true,
     });
-    return QueuePresenter.toResponse(await this.queuesRepository.save(queue));
+    return this.queuesRepository.save(queue);
   }
 
-  async findAll(): Promise<QueueResponse[]> {
-    const queues = await this.queuesRepository.find({ order: { createdAt: 'DESC' } });
-    return queues.map(QueuePresenter.toResponse);
+  async findAll(): Promise<Queue[]> {
+    return this.queuesRepository.find({ order: { createdAt: 'DESC' } });
   }
 
   async findOneEntity(id: string): Promise<Queue> {
@@ -35,13 +32,13 @@ export class QueuesService {
     return queue;
   }
 
-  async findOne(id: string): Promise<QueueResponse> {
-    return QueuePresenter.toResponse(await this.findOneEntity(id));
+  async findOne(id: string): Promise<Queue> {
+    return this.findOneEntity(id);
   }
 
-  async update(id: string, dto: UpdateQueueDto): Promise<QueueResponse> {
+  async update(id: string, dto: UpdateQueueDto): Promise<Queue> {
     const queue = await this.findOneEntity(id);
     Object.assign(queue, dto);
-    return QueuePresenter.toResponse(await this.queuesRepository.save(queue));
+    return this.queuesRepository.save(queue);
   }
 }
