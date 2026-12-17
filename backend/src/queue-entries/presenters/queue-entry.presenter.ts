@@ -2,13 +2,11 @@ import {
   Expose,
   Transform,
   Type,
-  plainToInstance,
 } from 'class-transformer';
 
 import type { QueueEntryResponse } from '../../shared/contracts';
 import { ClientPresenter } from '../../clients/presenters/client.presenter';
 import { QueuePresenter } from '../../queues/presenters/queue.presenter';
-import { QueueEntry } from '../entities/queue-entry.entity';
 
 export class QueueEntryPresenter implements QueueEntryResponse {
   @Expose()
@@ -39,10 +37,4 @@ export class QueueEntryPresenter implements QueueEntryResponse {
   @Expose()
   @Type(() => QueuePresenter)
   queue!: QueuePresenter;
-
-  static toResponse(entry: QueueEntry): QueueEntryResponse {
-    return plainToInstance(QueueEntryPresenter, entry, {
-      excludeExtraneousValues: true,
-    });
-  }
 }
