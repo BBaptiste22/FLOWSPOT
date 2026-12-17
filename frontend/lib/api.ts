@@ -48,6 +48,10 @@ export async function apiRequest<T>(
   }
 
   const headers = new Headers(options.headers);
+  if (typeof window !== "undefined") {
+    const token = window.localStorage.getItem("flowspot_token");
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+  }
   headers.set("Accept", "application/json");
 
   if (
