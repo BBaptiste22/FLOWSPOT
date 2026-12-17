@@ -19,6 +19,7 @@ export class QueueEntriesService {
     private readonly queuesRepository: Repository<Queue>,
   ) {}
 
+  /** Inscrit un client dans une file ouverte et attribue le prochain numéro de ticket. */
   async create(dto: CreateQueueEntryDto): Promise<QueueEntry> {
     const client = await this.clientsRepository.findOne({ where: { id: dto.clientId } });
     if (!client) throw new NotFoundException('Client introuvable');
@@ -52,6 +53,7 @@ export class QueueEntriesService {
     return this.entriesRepository.save(entry);
   }
 
+  /** Retourne les tickets, éventuellement filtrés par identifiant de file. */
   async findAll(queueId?: string): Promise<QueueEntry[]> {
     return this.entriesRepository.find({
       where: queueId ? { queue: { id: queueId } } : {},
@@ -60,6 +62,7 @@ export class QueueEntriesService {
     });
   }
 
+  /** Modifie le statut d'un ticket existant. */
   async update(id: string, dto: UpdateQueueEntryDto): Promise<QueueEntry> {
     const entry = await this.entriesRepository.findOne({
       where: { id },
@@ -71,6 +74,7 @@ export class QueueEntriesService {
     return this.entriesRepository.save(entry);
   }
 
+  /** Supprime un ticket existant. */
   async remove(id: string): Promise<void> {
     const entry = await this.entriesRepository.findOne({ where: { id } });
     if (!entry) throw new NotFoundException('Ticket introuvable');
