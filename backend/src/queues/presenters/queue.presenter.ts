@@ -1,7 +1,6 @@
-import { Expose, Transform, plainToInstance } from 'class-transformer';
+import { Expose, Transform } from 'class-transformer';
 
 import type { QueueResponse } from '../../shared/contracts';
-import { Queue } from '../entities/queue.entity';
 
 export class QueuePresenter implements QueueResponse {
   @Expose()
@@ -27,10 +26,4 @@ export class QueuePresenter implements QueueResponse {
     value instanceof Date ? value.toISOString() : value,
   )
   updatedAt!: string;
-
-  static toResponse(queue: Queue): QueueResponse {
-    return plainToInstance(QueuePresenter, queue, {
-      excludeExtraneousValues: true,
-    });
-  }
 }
