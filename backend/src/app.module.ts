@@ -1,5 +1,5 @@
-
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
@@ -8,13 +8,12 @@ import { AppService } from './app.service';
 import { QueuesModule } from './queues/queues.module';
 import { ClientsModule } from './clients/clients.module';
 import { QueueEntriesModule } from './queue-entries/queue-entries.module';
+import { AuthModule } from './auth/auth.module';
+import { JwtAuthGuard } from './auth/jwt-auth.guard';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-    }),
-
+    ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
@@ -24,20 +23,19 @@ import { QueueEntriesModule } from './queue-entries/queue-entries.module';
         username: config.get<string>('DB_USERNAME', 'postgres'),
         password: config.get<string>('DB_PASSWORD', 'postgres'),
         database: config.get<string>('DB_DATABASE', 'flowspot'),
-
         autoLoadEntities: true,
-
-        synchronize:
-          config.get<string>('DB_SYNCHRONIZE', 'true') === 'true',
+        synchronize: config.get<string>('DB_SYNCHRONIZE', 'true') === 'true',
       }),
     }),
-
+    AuthModule,
     QueuesModule,
     ClientsModule,
     QueueEntriesModule,
   ],
-
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+  ],
 })
 export class AppModule {}
