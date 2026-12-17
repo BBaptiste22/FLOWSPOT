@@ -32,6 +32,9 @@ Variables couramment utilisées :
 - `PORT` : port HTTP du backend (3001 par défaut).
 - `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` : connexion PostgreSQL.
 - `DB_SYNCHRONIZE` : synchronisation automatique du schéma TypeORM. À désactiver en production.
+- `JWT_SECRET` : clé secrète utilisée pour signer les tokens JWT.
+- `JWT_EXPIRES_IN_SECONDS` : durée de validité du token en secondes.
+- `ADMIN_EMAIL` : adresse e-mail du compte administrateur initial ou d'un compte existant à promouvoir.
 
 Crée une base PostgreSQL nommée `flowspot` si tu conserves la valeur par défaut.
 
@@ -66,6 +69,20 @@ npm run dev
 ```
 
 L'application est disponible sur http://localhost:3000.
+
+## Rôles et permissions (RBAC)
+
+FLOWSPOT utilise un contrôle d'accès basé sur les rôles (RBAC) avec un masque de bits (`permissionMask`). Chaque permission correspond à un bit (`1 << n`) et les permissions d'un rôle sont combinées avec l'opérateur `|`. Le backend vérifie les droits avec l'opérateur `&` dans un guard global.
+
+| Rôle | Droits |
+| --- | --- |
+| `ADMIN` | Tous les droits, y compris la gestion des rôles. |
+| `EMPLOYEE` | Lecture et modification des clients, files et tickets. |
+| `VIEWER` | Consultation des clients, files et tickets uniquement. |
+
+Le premier compte dont l'adresse correspond à `ADMIN_EMAIL` reçoit le rôle `ADMIN`. Pour promouvoir un compte existant, renseigne son adresse dans `backend/.env`, redémarre le backend puis reconnecte-toi. Les autres inscriptions reçoivent le rôle `EMPLOYEE`.
+
+Un administrateur peut consulter les utilisateurs avec `GET /api/auth/users` et modifier un rôle avec `PATCH /api/auth/users/:id/role`, en envoyant par exemple `{ \"role\": \"VIEWER\" }`. Ces deux routes exigent la permission `ROLE_MANAGE`.
 
 ## Fonctionnalités disponibles
 
